@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURAÉ VEIL — Botanical Color Revolution</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F5F2EB',
+            alabaster: '#FAF8F3',
+            sage: '#8E9B88',
+            eucalyptus: '#A8B3A0',
+            forest: '#2D3B28',
+            rosePink: '#E06D9A',
+            skyBlue: '#3B82C4',
+            violetPurple: '#8A4FFF',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --u: 1px;
+      --n: clamp(0.6px, min(100vw / 1440, 100vh / 900), 1.2px);
+      --fy: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #F5F2EB;
+      color: #2D3B28;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Glassmorphism Navigation */
+    .glass-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      transition: background-color 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .glass-nav.is-hero {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+    }
+
+    .glass-nav.is-scrolled {
+      background: rgba(250, 248, 243, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #2D3B28;
+      border-bottom-color: rgba(45, 59, 40, 0.1);
+      box-shadow: 0 8px 30px rgba(45, 59, 40, 0.06);
+    }
+
+    /* Hero Stage (100vh Full Viewport) */
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      display: none;
+      will-change: clip-path;
+    }
+
+    .slide.is-current {
+      display: block;
+      z-index: 2;
+    }
+
+    .slide.is-next {
+      display: block;
+      z-index: 1;
+    }
+
+    .frame {
+      position: absolute;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      left: calc(50% - 720 * var(--u));
+      top: calc(50% - 450 * var(--u) + var(--fy));
+      pointer-events: none;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+
+    .layer-word { z-index: 1; }
+    .layer-shadow { z-index: 2; }
+    .layer-bottle { z-index: 3; }
+    .layer-botanical { z-index: 4; }
+    .layer-corner {
+      z-index: 5;
+      filter: blur(calc(8 * var(--u)));
+    }
+
+    .shade-word {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.92);
+      text-align: center;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-eyebrow {
+      position: absolute;
+      left: 50%;
+      top: calc(146 * var(--u));
+      transform: translateX(-50%);
+      font-size: calc(13 * var(--u));
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: calc(6 * var(--u)) calc(18 * var(--u));
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero-headline {
+      position: absolute;
+      left: 50%;
+      top: calc(192 * var(--u));
+      transform: translateX(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: calc(44 * var(--u));
+      color: #FFFFFF;
+      white-space: nowrap;
+      text-shadow: 0 2px 14px rgba(30, 20, 25, 0.2);
+    }
+
+    .floor-shadow {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(35, 25, 30, 0.28), transparent);
+      filter: blur(calc(5 * var(--u)));
+    }
+
+    .bottle-wrap {
+      position: absolute;
+      left: calc(575 * var(--u));
+      top: calc(238 * var(--u));
+      width: calc(290 * var(--u));
+      height: calc(485 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottle-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 calc(18 * var(--u)) calc(26 * var(--u)) rgba(25, 18, 25, 0.24));
+    }
+
+    .botanical-outer {
+      position: absolute;
+    }
+
+    .botanical-outer.is-mirrored {
+      transform: scaleX(-1);
+    }
+
+    .botanical-inner {
+      width: 100%;
+      height: 100%;
+      transform: rotate(var(--rot, 0deg));
+      animation: bob var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite alternate;
+      will-change: transform;
+    }
+
+    .botanical-inner svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 calc(10 * var(--u)) calc(14 * var(--u)) rgba(30, 20, 25, 0.16));
+    }
+
+    @keyframes bob {
+      0% { transform: translateY(calc(-8 * var(--u))) rotate(calc(var(--rot, 0deg) - 3.5deg)); }
+      100% { transform: translateY(calc(8 * var(--u))) rotate(calc(var(--rot, 0deg) + 3.5deg)); }
+    }
+
+    /* Hero Bottom Controls */
+    .hero-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hero-controls button,
+    .hero-controls a {
+      pointer-events: auto;
+    }
+
+    .shade-switcher-pills {
+      position: absolute;
+      left: 50%;
+      bottom: calc(96 * var(--n));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .shade-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .shade-pill-btn[aria-current="true"] {
+      background: #FFFFFF;
+      color: #2D3B28;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .shade-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .hero-cta-group {
+      position: absolute;
+      left: 50%;
+      bottom: calc(32 * var(--n));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .hero-arrow {
+      position: absolute;
+      bottom: calc(36 * var(--n));
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .hero-arrow:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(1.06);
+    }
+
+    /* Polaroid 3D Tilt Cards */
+    .polaroid-card {
+      transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 0.35s ease;
+      transform-style: preserve-3d;
+    }
+
+    .polaroid-card:hover {
+      transform: translateY(-8px) rotate(0deg) !important;
+      box-shadow: 0 24px 48px rgba(45, 59, 40, 0.16);
+    }
+
+    /* Scroll Reveal Animations */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 0.8, 0.3, 1), transform 0.75s cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cart Drawer */
+    .cart-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(25, 32, 23, 0.48);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .cart-drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      z-index: 65;
+      background: #FAF8F3;
+      color: #2D3B28;
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.18);
+      transform: translateX(100%);
+      transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 70;
+      background: #2D3B28;
+      color: #FAF8F3;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .toast-box.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    body.is-mobile {
+      --n: 1px;
+      --fy: 10px;
+    }
+
+    body.is-mobile .hero-eyebrow {
+      top: calc(170 * var(--u));
+      font-size: 10px;
+      padding: 4px 12px;
+    }
+
+    body.is-mobile .hero-headline {
+      top: calc(215 * var(--u));
+      font-size: 26px;
+      white-space: normal;
+      width: 90vw;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    body.is-mobile .shade-switcher-pills {
+      bottom: 88px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    body.is-mobile .shade-pill-btn {
+      padding: 6px 11px;
+      font-size: 11.5px;
+    }
+
+    body.is-mobile .hero-cta-group {
+      bottom: 28px;
+    }
+
+    body.is-mobile .hero-arrow {
+      width: 40px;
+      height: 40px;
+      bottom: 88px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .botanical-inner { animation: none !important; }
+      .scroll-reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-cream text-forest">
+
+  <!-- SECTION 1: STICKY GLASSMORPHISM NAVIGATION BAR -->
+  <header id="mainNav" class="glass-nav is-hero">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex flex-col items-start leading-none group">
+        <span class="font-serif text-2xl sm:text-3xl font-bold tracking-wider">AURAÉ</span>
+        <span class="text-[9px] sm:text-[10px] font-bold tracking-[0.38em] opacity-85 mt-0.5">VEIL</span>
+      </a>
+
+      <!-- Desktop Menu Links -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium" aria-label="Primary Navigation">
+        <a href="#why-aurae" class="hover:opacity-75 transition-opacity">Why Auraé</a>
+        <a href="#studio" class="hover:opacity-75 transition-opacity">3D Color Studio</a>
+        <a href="#science" class="hover:opacity-75 transition-opacity">Hair Science</a>
+        <a href="#how-to-use" class="hover:opacity-75 transition-opacity">How It Works</a>
+        <a href="#store" class="hover:opacity-75 transition-opacity">Visit Us</a>
+      </nav>
+
+      <!-- Actions: Cart + Primary CTA -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <button type="button" id="openCartBtn" class="relative px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border border-current/25 hover:bg-white/15 transition-colors flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span>Cart</span>
+          <span id="navCartCount" class="inline-flex items-center justify-center w-5 h-5 text-[11px] font-bold rounded-full bg-forest text-cream">0</span>
+        </button>
+
+        <a href="#studio" id="navCtaBtn" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-forest shadow-sm hover:opacity-90 transition-all">
+          Explore Shades
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 2: HERO SECTION (FULL-VIEWPORT 3D PARALLAX EXPERIENCE) -->
+  <section id="top" class="hero-stage" aria-label="AURAÉ VEIL 3D Hero Showcase">
+    <div id="heroSlidesContainer" class="absolute inset-0"></div>
+
+    <div class="hero-controls">
+      <!-- Previous / Next Arrows -->
+      <button type="button" id="heroPrev" class="hero-arrow left-3 sm:left-8" aria-label="Previous shade">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <button type="button" id="heroNext" class="hero-arrow right-3 sm:right-8" aria-label="Next shade">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      <!-- 3 Signature Shade Switcher Pills -->
+      <div class="shade-switcher-pills" role="tablist" aria-label="Select Hero Shade">
+        <button type="button" class="shade-pill-btn" data-hero-idx="0" aria-current="true">
+          <span class="shade-dot" style="background:#E06D9A;"></span>
+          <span>Rose Pink</span>
+        </button>
+        <button type="button" class="shade-pill-btn" data-hero-idx="1" aria-current="false">
+          <span class="shade-dot" style="background:#3B82C4;"></span>
+          <span>Sky Blue</span>
+        </button>
+        <button type="button" class="shade-pill-btn" data-hero-idx="2" aria-current="false">
+          <span class="shade-dot" style="background:#8A4FFF;"></span>
+          <span>Violet Purple</span>
+        </button>
+      </div>
+
+      <!-- Primary & Secondary Hero Action Buttons -->
+      <div class="hero-cta-group">
+        <a href="#studio" class="px-6 py-3 rounded-full bg-white text-forest text-xs sm:text-sm font-bold tracking-wide shadow-lg hover:scale-105 transition-transform">
+          Try 3D Color Studio
+        </a>
+        <a href="#how-to-use" class="px-5 py-3 rounded-full bg-white/15 backdrop-blur-md border border-white/45 text-white text-xs sm:text-sm font-semibold hover:bg-white/25 transition-colors">
+          See How It Works
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST MICRO-BADGES BAR -->
+  <div class="bg-alabaster border-b border-forest/10 py-5 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-forest">
+        <span class="w-8 h-8 rounded-full bg-sage/20 flex items-center justify-center text-forest">⚡</span>
+        <span>Instant Coloring</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-forest">
+        <span class="w-8 h-8 rounded-full bg-sage/20 flex items-center justify-center text-forest">💧</span>
+        <span>Easy to Wash Out</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-forest">
+        <span class="w-8 h-8 rounded-full bg-sage/20 flex items-center justify-center text-forest">🌿</span>
+        <span>Natural Ingredients</span>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-forest">
+        <span class="w-8 h-8 rounded-full bg-sage/20 flex items-center justify-center text-forest">👜</span>
+        <span>Portable & Convenient</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: WHY AURAÉ — PROBLEM & SOLUTION ("COLOR WITHOUT CONSEQUENCES") -->
+  <section id="why-aurae" class="py-20 sm:py-28 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-16 scroll-reveal">
+      <span class="inline-block text-xs font-bold tracking-[0.22em] uppercase text-sage mb-3">COLOR WITHOUT CONSEQUENCES</span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-bold text-forest leading-tight mb-5">
+        Express Yourself in 1–2 Days. No Rules Broken.
+      </h2>
+      <p class="text-forest/80 text-base sm:text-lg leading-relaxed">
+        Whether you are a student with strict school dress codes, a professional in a formal workplace, or simply ready to stand out at tonight's party—<strong>AURAÉ VEIL</strong> gives you bold color on your own terms.
+      </p>
+    </div>
+
+    <!-- Comparison Cards: Traditional Dye vs. AURAÉ VEIL -->
+    <div class="grid md:grid-cols-2 gap-8 items-stretch">
+      <!-- Traditional Permanent Dye -->
+      <div class="scroll-reveal rounded-3xl bg-white/70 border border-forest/10 p-8 sm:p-10 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-900/10 text-red-900 text-xs font-bold uppercase tracking-wider mb-6">
+            <span>✕</span> Traditional Permanent Dye
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-forest/85 mb-6">High Cost & Long-Term Damage</h3>
+          <ul class="space-y-4 text-sm sm:text-base text-forest/75">
+            <li class="flex items-start gap-3">
+              <span class="text-red-700 font-bold mt-0.5">•</span>
+              <span><strong>Expensive Salon Sessions:</strong> Costs range from 300,000 VND to 2,000,000 VND per visit.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-700 font-bold mt-0.5">•</span>
+              <span><strong>Harsh Chemical Formula:</strong> Contains Ammonia, Hydrogen Peroxide, and PPD that irritate the scalp.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-700 font-bold mt-0.5">•</span>
+              <span><strong>Dry, Brittle & Damaged Strands:</strong> Breaks down internal hair structure and requires cutting damaged ends.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-red-700 font-bold mt-0.5">•</span>
+              <span><strong>Zero Flexibility:</strong> Violates school or workplace dress codes and cannot be washed out after the weekend.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="mt-8 pt-6 border-t border-forest/10 text-xs font-semibold text-forest/50 uppercase tracking-wider">
+          Permanent Commitment • Chemical Stress
+        </div>
+      </div>
+
+      <!-- AURAÉ VEIL Spray -->
+      <div class="scroll-reveal rounded-3xl bg-forest text-cream p-8 sm:p-10 shadow-xl relative overflow-hidden flex flex-col justify-between">
+        <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-sage/20 blur-2xl pointer-events-none"></div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage/30 text-cream text-xs font-bold uppercase tracking-wider mb-6">
+            <span>✓</span> AURAÉ VEIL Temporary Spray
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-6">Vibrant Color in Minutes. Zero Damage.</h3>
+          <ul class="space-y-4 text-sm sm:text-base text-cream/90">
+            <li class="flex items-start gap-3">
+              <span class="text-eucalyptus font-bold mt-0.5">✓</span>
+              <span><strong>Student-Friendly Pricing:</strong> Starts at just <strong>89,000 VND</strong> per 50ml bottle.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-eucalyptus font-bold mt-0.5">✓</span>
+              <span><strong>100% Free from Harsh Toxins:</strong> No Ammonia, no PPD, no Parabens, and no Formaldehyde.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-eucalyptus font-bold mt-0.5">✓</span>
+              <span><strong>Smooth & Non-Sticky Finish:</strong> Rich, true-to-tone pigments without making hair stiff or greasy.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-eucalyptus font-bold mt-0.5">✓</span>
+              <span><strong>Washes Out in 1 Shampoo:</strong> Ready for Monday morning class or office hours effortlessly.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="mt-8 pt-6 border-t border-white/15 flex items-center justify-between">
+          <span class="text-xs font-semibold text-eucalyptus uppercase tracking-wider">More Color. More You.</span>
+          <a href="#studio" class="text-sm font-bold underline underline-offset-4 hover:text-eucalyptus transition-colors">Customize Yours →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE 3D COLOR & SIZE STUDIO -->
+  <section id="studio" class="py-20 sm:py-28 bg-alabaster border-y border-forest/10 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14 scroll-reveal">
+        <span class="inline-block text-xs font-bold tracking-[0.22em] uppercase text-sage mb-3">INTERACTIVE 3D STUDIO</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-forest mb-4">
+          Three Shades. Three Sizes. One Signature.
+        </h2>
+        <p class="text-forest/75 text-sm sm:text-base">
+          Drag to rotate the 3D AURAÉ VEIL bottle 360°, switch between our three signature shades, and compare bottle capacities in real time.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Controls Panel -->
+        <div class="lg:col-span-6 space-y-8 scroll-reveal">
+          <!-- Step 1: Pick Your Shade -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-sage">Step 01 — Pick Your Shade</span>
+              <span id="studioShadeTag" class="text-xs font-bold px-3 py-1 rounded-full bg-rosePink/15 text-rosePink">Rose Pink</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="studioShadeButtons">
+              <button type="button" data-studio-shade="0" class="studio-shade-card text-left p-4 rounded-2xl border-2 border-forest bg-white shadow-sm transition-all cursor-pointer">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-4 h-4 rounded-full bg-rosePink"></span>
+                  <span class="font-bold text-sm text-forest">Rose Pink</span>
+                </div>
+                <p class="text-xs text-forest/70 leading-relaxed">Playful, soft, and camera-ready for parties & festivals.</p>
+              </button>
+
+              <button type="button" data-studio-shade="1" class="studio-shade-card text-left p-4 rounded-2xl border-2 border-forest/15 bg-white/70 hover:bg-white transition-all cursor-pointer">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-4 h-4 rounded-full bg-skyBlue"></span>
+                  <span class="font-bold text-sm text-forest">Sky Blue</span>
+                </div>
+                <p class="text-xs text-forest/70 leading-relaxed">Bold, cool-toned edge that stands out instantly.</p>
+              </button>
+
+              <button type="button" data-studio-shade="2" class="studio-shade-card text-left p-4 rounded-2xl border-2 border-forest/15 bg-white/70 hover:bg-white transition-all cursor-pointer">
+                <div class="flex items-center gap-2.5 mb-1.5">
+                  <span class="w-4 h-4 rounded-full bg-violetPurple"></span>
+                  <span class="font-bold text-sm text-forest">Violet Purple</span>
+                </div>
+                <p class="text-xs text-forest/70 leading-relaxed">Trendy, dreamy vibrancy without bleaching.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Choose Your Size -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-sage">Step 02 — Choose Your Size</span>
+              <span class="text-xs text-forest/60">Official Business Plan Pricing</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="studioSizeButtons">
+              <button type="button" data-studio-size="0" class="studio-size-card text-left p-4 rounded-2xl border-2 border-forest/15 bg-white/70 hover:bg-white transition-all cursor-pointer">
+                <div class="text-xs font-bold uppercase text-sage">Size S • 50ml</div>
+                <div class="text-lg font-extrabold text-forest mt-0.5">89,000 VND</div>
+                <p class="text-[11.5px] text-forest/70 mt-1.5 leading-snug">Pocket-sized for quick touch-ups & first-time trials.</p>
+              </button>
+
+              <button type="button" data-studio-size="1" class="studio-size-card text-left p-4 rounded-2xl border-2 border-forest bg-white shadow-sm transition-all cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase text-sage">Size M • 100ml</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-forest text-cream">Popular</span>
+                </div>
+                <div class="text-lg font-extrabold text-forest mt-0.5">189,000 VND</div>
+                <p class="text-[11.5px] text-forest/70 mt-1.5 leading-snug">Our signature everyday bottle for full events & weekend looks.</p>
+              </button>
+
+              <button type="button" data-studio-size="2" class="studio-size-card text-left p-4 rounded-2xl border-2 border-forest/15 bg-white/70 hover:bg-white transition-all cursor-pointer">
+                <div class="text-xs font-bold uppercase text-sage">Size L • 150ml</div>
+                <div class="text-lg font-extrabold text-forest mt-0.5">259,000 VND</div>
+                <p class="text-[11.5px] text-forest/70 mt-1.5 leading-snug">Best value for frequent styling & group parties.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button type="button" id="studioAddToCartBtn" class="flex-1 py-4 px-6 rounded-2xl bg-forest text-cream font-bold text-sm sm:text-base shadow-lg hover:bg-forest/90 transition-all flex items-center justify-center gap-2 cursor-pointer">
+              <span>Add to Bag — 189,000 VND</span>
+            </button>
+            <a href="#store" class="py-4 px-6 rounded-2xl border-2 border-forest/20 text-forest font-bold text-sm text-center hover:bg-forest/5 transition-colors">
+              Order via Shopee / TikTok
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Canvas Viewport -->
+        <div class="lg:col-span-6 scroll-reveal">
+          <div class="relative rounded-3xl bg-gradient-to-b from-[#EDE8DD] to-[#DFD8C8] border border-forest/10 h-[440px] sm:h-[520px] overflow-hidden shadow-inner flex items-center justify-center">
+            <div id="bottle3dContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+            <!-- Interactive 3D HUD Badges -->
+            <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-forest flex items-center gap-2 shadow-sm pointer-events-none">
+              <span class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span>
+              <span>Interactive 3D • Drag to Rotate 360°</span>
+            </div>
+
+            <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-white/85 backdrop-blur-md px-4 py-3 rounded-2xl text-xs font-medium text-forest shadow-sm pointer-events-none">
+              <div>
+                <span class="text-forest/60 block">Selected Formula</span>
+                <strong id="hudFormulaText" class="text-sm">Rose Pink • 100ml (3.38 fl. oz)</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-forest/60 block">Finish</span>
+                <strong class="text-sm">Matte Cream & Botanical Swirl</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: BOTANICAL SCIENCE & MECHANISM (3D HAIR SHAFT SIMULATION) -->
+  <section id="science" class="py-20 sm:py-28 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div class="grid lg:grid-cols-12 gap-12 items-center">
+      <!-- Left 3D Hair Cuticle Canvas -->
+      <div class="lg:col-span-6 order-2 lg:order-1 scroll-reveal">
+        <div class="relative rounded-3xl bg-forest text-cream h-[400px] sm:h-[460px] overflow-hidden shadow-xl border border-forest/20">
+          <div id="hair3dContainer" class="w-full h-full"></div>
+          <div class="absolute top-4 left-4 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-white">
+            3D Microscopic Hair Shaft Simulation
+          </div>
+          <div class="absolute bottom-4 left-4 right-4 bg-black/35 backdrop-blur-md p-3.5 rounded-2xl text-xs text-cream/90 leading-relaxed">
+            <strong>Surface-Only Pigment Adhesion:</strong> Botanical color microspheres gently coat the outer layer while keeping hair cuticles 100% sealed and healthy.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Scientific Explanation -->
+      <div class="lg:col-span-6 order-1 lg:order-2 space-y-6 scroll-reveal">
+        <span class="inline-block text-xs font-bold tracking-[0.22em] uppercase text-sage">BOTANICAL SCIENCE & MECHANISM</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-forest leading-tight">
+          Gentle on Hair. Powered by Nature.
+        </h2>
+        <p class="text-forest/80 text-base leading-relaxed">
+          Unlike permanent chemical dyes that force hair cuticles open to alter your natural pigment, <strong>AURAÉ VEIL</strong> works cleanly on the surface of the hair shaft.
+        </p>
+
+        <div class="space-y-4 pt-2">
+          <div class="p-5 rounded-2xl bg-alabaster border border-forest/10 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-sage/25 text-forest font-bold flex items-center justify-center shrink-0">01</div>
+            <div>
+              <h3 class="font-bold text-base text-forest mb-1">Cuticles Stay Closed</h3>
+              <p class="text-sm text-forest/75 leading-relaxed">Pigment molecules attach gently to the outside of the hair shaft without breaking keratin bonds or causing dryness.</p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-alabaster border border-forest/10 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-sage/25 text-forest font-bold flex items-center justify-center shrink-0">02</div>
+            <div>
+              <h3 class="font-bold text-base text-forest mb-1">Clean Botanical Formula</h3>
+              <p class="text-sm text-forest/75 leading-relaxed">Formulated with natural colorant extracts—strictly <strong>no ammonia, no PPD, no parabens, and no formaldehyde</strong>.</p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-alabaster border border-forest/10 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-sage/25 text-forest font-bold flex items-center justify-center shrink-0">03</div>
+            <div>
+              <h3 class="font-bold text-base text-forest mb-1">Rich, Natural Finish</h3>
+              <p class="text-sm text-forest/75 leading-relaxed">Delivers vibrant, true-to-tone color with a soft touch—never stiff, crunchy, or greasy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: HOW TO USE (4-STEP ANIMATED GUIDE) -->
+  <section id="how-to-use" class="py-20 sm:py-28 bg-alabaster border-y border-forest/10 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16 scroll-reveal">
+        <span class="inline-block text-xs font-bold tracking-[0.22em] uppercase text-sage mb-3">EFFORTLESS APPLICATION</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-forest mb-4">
+          Salon-Worthy Color in Minutes
+        </h2>
+        <p class="text-forest/75 text-sm sm:text-base">
+          No gloves, no mixing bowls, and no professional tools required. Transform your look in four simple steps.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Step 1 -->
+        <div class="scroll-reveal bg-white rounded-3xl p-7 border border-forest/10 shadow-sm hover:-translate-y-1.5 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-rosePink/15 text-rosePink font-extrabold text-lg flex items-center justify-center mb-5">01</div>
+          <h3 class="font-serif text-2xl font-bold text-forest mb-2">Shake Gently</h3>
+          <p class="text-sm text-forest/75 leading-relaxed">Shake the spray bottle well before use to evenly activate the natural plant-based pigments.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="scroll-reveal bg-white rounded-3xl p-7 border border-forest/10 shadow-sm hover:-translate-y-1.5 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-skyBlue/15 text-skyBlue font-extrabold text-lg flex items-center justify-center mb-5">02</div>
+          <h3 class="font-serif text-2xl font-bold text-forest mb-2">Spray Evenly</h3>
+          <p class="text-sm text-forest/75 leading-relaxed">Hold the bottle <strong>15–20 cm away</strong> from dry hair and spray evenly onto your desired strands or highlights.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="scroll-reveal bg-white rounded-3xl p-7 border border-forest/10 shadow-sm hover:-translate-y-1.5 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-violetPurple/15 text-violetPurple font-extrabold text-lg flex items-center justify-center mb-5">03</div>
+          <h3 class="font-serif text-2xl font-bold text-forest mb-2">Dry & Style</h3>
+          <p class="text-sm text-forest/75 leading-relaxed">Let it air-dry naturally for 2 minutes or use a light blow-dryer to lock in vibrant shine.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="scroll-reveal bg-white rounded-3xl p-7 border border-forest/10 shadow-sm hover:-translate-y-1.5 transition-transform">
+          <div class="w-12 h-12 rounded-2xl bg-sage/25 text-forest font-extrabold text-lg flex items-center justify-center mb-5">04</div>
+          <h3 class="font-serif text-2xl font-bold text-forest mb-2">Wash Off Easily</h3>
+          <p class="text-sm text-forest/75 leading-relaxed">Ready to reset for school or work? Simply wash out thoroughly with your regular shampoo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: OCCASIONS & LIFESTYLE GALLERY ("MORE COLOR. MORE YOU.") -->
+  <section class="py-20 sm:py-28 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-2xl mx-auto mb-16 scroll-reveal">
+      <span class="inline-block text-xs font-bold tracking-[0.22em] uppercase text-sage mb-3">MORE COLOR. MORE YOU.</span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-bold text-forest mb-4">
+        Made for Every Moment
+      </h2>
+      <p class="text-forest/75 text-sm sm:text-base">
+        Switch up your vibe for tonight's celebration and return to your natural shade tomorrow.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Polaroid 1: For Parties -->
+      <div class="polaroid-card scroll-reveal bg-white p-4 pb-7 rounded-2xl shadow-md border border-forest/10 -rotate-2 group">
+        <div class="h-64 rounded-xl overflow-hidden relative bg-rosePink/15">
+          <img
+            src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=800&q=85"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x600/E06D9A/FFFFFF?text=Rose+Pink+Party+Look';"
+            alt="Woman with soft rose pink hair highlights for parties"
+            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md text-[11px] font-bold text-rosePink shadow-sm">
+            Rose Pink
+          </span>
+        </div>
+        <div class="pt-5 px-2 text-center">
+          <h3 class="font-serif text-2xl font-bold text-forest">For Parties ♡</h3>
+          <p class="text-sm text-forest/75 mt-1.5">Turn heads in seconds with effortless Rose Pink highlights that glow under party lights.</p>
+        </div>
+      </div>
+
+      <!-- Polaroid 2: For Events & Concerts -->
+      <div class="polaroid-card scroll-reveal bg-white p-4 pb-7 rounded-2xl shadow-md border border-forest/10 rotate-1 group">
+        <div class="h-64 rounded-xl overflow-hidden relative bg-violetPurple/15">
+          <img
+            src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=800&q=85"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x600/8A4FFF/FFFFFF?text=Violet+Purple+Concert+Look';"
+            alt="Trendy violet purple hair styling for concerts and events"
+            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md text-[11px] font-bold text-violetPurple shadow-sm">
+            Violet Purple
+          </span>
+        </div>
+        <div class="pt-5 px-2 text-center">
+          <h3 class="font-serif text-2xl font-bold text-forest">For Events & Concerts</h3>
+          <p class="text-sm text-forest/75 mt-1.5">Match your festival outfit and Violet Purple vibe for the night—zero bleaching needed.</p>
+        </div>
+      </div>
+
+      <!-- Polaroid 3: For Everyday Fun -->
+      <div class="polaroid-card scroll-reveal bg-white p-4 pb-7 rounded-2xl shadow-md border border-forest/10 -rotate-1 group">
+        <div class="h-64 rounded-xl overflow-hidden relative bg-skyBlue/15">
+          <img
+            src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=85"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x600/3B82C4/FFFFFF?text=Sky+Blue+Everyday+Look';"
+            alt="Cool sky blue hair streaks for everyday fun"
+            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+          <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md text-[11px] font-bold text-skyBlue shadow-sm">
+            Sky Blue
+          </span>
+        </div>
+        <div class="pt-5 px-2 text-center">
+          <h3 class="font-serif text-2xl font-bold text-forest">For Everyday Fun ☺</h3>
+          <p class="text-sm text-forest/75 mt-1.5">Test a cool Sky Blue streak on weekends before ever committing to permanent salon dye.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: STOREFRONT, CHANNELS & FOOTER -->
+  <footer id="store" class="bg-forest text-cream pt-20 pb-12 px-4 sm:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-12 gap-12 pb-16 border-b border-white/15">
+        <!-- Brand Column -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex flex-col items-start leading-none">
+            <span class="font-serif text-3xl font-bold tracking-wider text-white">AURAÉ</span>
+            <span class="text-[10px] font-bold tracking-[0.38em] text-eucalyptus mt-1">VEIL</span>
+          </div>
+          <p class="font-serif italic text-2xl text-eucalyptus pt-1">
+            "Change Your Color, Not Your Confidence."
+          </p>
+          <p class="text-sm text-cream/75 leading-relaxed max-w-md">
+            AURAÉ VEIL — More Color. More You. Vietnam's leading botanical temporary hair color spray crafted for safe, vibrant self-expression.
+          </p>
+        </div>
+
+        <!-- Flagship Location -->
+        <div class="md:col-span-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-eucalyptus">Official Flagship Store</h4>
+          <p class="text-sm text-white font-medium leading-relaxed">
+            167 Ngu Hanh Son, Bac My Phu,<br />
+            Ngu Hanh Son District, Da Nang, Vietnam
+          </p>
+          <div class="pt-2 space-y-1.5 text-xs text-cream/75">
+            <p>• Free pre-purchase shade consultation</p>
+            <p>• Clear step-by-step usage guidance</p>
+            <p>• Easy 7-day return policy & student loyalty perks</p>
+          </div>
+        </div>
+
+        <!-- Official Sales Channels -->
+        <div class="md:col-span-3 space-y-4">
+          <h4 class="text-xs font-bold uppercase tracking-[0.2em] text-eucalyptus">Where to Buy</h4>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a href="#studio" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center transition-colors">Shopee Official</a>
+            <a href="#studio" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center transition-colors">TikTok Shop</a>
+            <a href="#studio" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center transition-colors">Lazada Mall</a>
+            <a href="#studio" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-center transition-colors">Facebook Page</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
+        <p>© 2026 AURAÉ Limited Liability Company. All rights reserved.</p>
+        <p>Botanical Color Revolution • Da Nang, Vietnam</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SLIDE-OVER SHOPPING CART DRAWER -->
+  <div id="cartBackdrop" class="cart-drawer-backdrop"></div>
+  <aside id="cartDrawer" class="cart-drawer" aria-label="Shopping Bag">
+    <div class="p-6 border-b border-forest/10 flex items-center justify-between">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-forest">Your Shopping Bag</h3>
+        <p class="text-xs text-forest/65">Free local delivery in Da Nang for orders over 250,000 VND</p>
+      </div>
+      <button type="button" id="closeCartBtn" class="w-9 h-9 rounded-full border border-forest/20 flex items-center justify-center text-lg hover:bg-forest/5 cursor-pointer" aria-label="Close bag">&times;</button>
+    </div>
+
+    <div id="cartItemsList" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <div class="p-6 border-t border-forest/10 bg-cream space-y-4">
+      <div class="flex items-center justify-between text-base font-bold">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">0 VND</span>
+      </div>
+      <button type="button" id="checkoutOrderBtn" class="w-full py-3.5 rounded-2xl bg-forest text-cream font-bold text-sm hover:bg-forest/90 transition-colors cursor-pointer">
+        Complete Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOAST MESSAGE -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 1. DATA MODELS (SHADES & SIZES)
+      // ==========================================
+      const SHADES = [
+        {
+          id: 'pink',
+          name: 'Rose Pink',
+          word: 'ROSE PINK',
+          hex: '#E06D9A',
+          threeHex: 0xE06D9A,
+          backdrop: '#D97B9F',
+          swatchStart: '#C94F80',
+          swatchEnd: '#F294B9',
+          items: [
+            { kind: 'petal', x: 375, y: 185, w: 112, rot: -15, mirror: false, layer: 'botanical' },
+            { kind: 'leaf', x: 965, y: 225, w: 120, rot: 18, mirror: false, layer: 'botanical' },
+            { kind: 'petal', x: 295, y: 470, w: 126, rot: 22, mirror: true, layer: 'botanical' },
+            { kind: 'droplet', x: 1190, y: 445, w: 118, rot: -12, mirror: false, layer: 'botanical' },
+            { kind: 'leaf', x: 955, y: 585, w: 108, rot: 28, mirror: true, layer: 'botanical' },
+            { kind: 'petal', x: -10, y: 575, w: 245, rot: 10, mirror: false, layer: 'corner' },
+            { kind: 'leaf', x: 1265, y: 35, w: 210, rot: -20, mirror: false, layer: 'corner' }
+          ]
+        },
+        {
+          id: 'blue',
+          name: 'Sky Blue',
+          word: 'SKY BLUE',
+          hex: '#3B82C4',
+          threeHex: 0x3B82C4,
+          backdrop: '#6299CE',
+          swatchStart: '#29659E',
+          swatchEnd: '#6FB1ED',
+          items: [
+            { kind: 'droplet', x: 375, y: 180, w: 114, rot: -12, mirror: false, layer: 'botanical' },
+            { kind: 'leaf', x: 965, y: 225, w: 122, rot: 15, mirror: false, layer: 'botanical' },
+            { kind: 'leaf', x: 295, y: 465, w: 130, rot: -18, mirror: true, layer: 'botanical' },
+            { kind: 'droplet', x: 1190, y: 445, w: 116, rot: 20, mirror: false, layer: 'botanical' },
+            { kind: 'petal', x: 955, y: 585, w: 108, rot: -14, mirror: false, layer: 'botanical' },
+            { kind: 'droplet', x: -10, y: 575, w: 240, rot: 8, mirror: false, layer: 'corner' },
+            { kind: 'leaf', x: 1265, y: 35, w: 210, rot: -18, mirror: false, layer: 'corner' }
+          ]
+        },
+        {
+          id: 'purple',
+          name: 'Violet Purple',
+          word: 'VIOLET',
+          hex: '#8A4FFF',
+          threeHex: 0x8A4FFF,
+          backdrop: '#9874E8',
+          swatchStart: '#6934D4',
+          swatchEnd: '#B18CFF',
+          items: [
+            { kind: 'lavender', x: 372, y: 172, w: 118, rot: -18, mirror: false, layer: 'botanical' },
+            { kind: 'petal', x: 965, y: 225, w: 120, rot: 16, mirror: false, layer: 'botanical' },
+            { kind: 'lavender', x: 295, y: 465, w: 134, rot: -12, mirror: true, layer: 'botanical' },
+            { kind: 'leaf', x: 1190, y: 445, w: 124, rot: 22, mirror: false, layer: 'botanical' },
+            { kind: 'droplet', x: 955, y: 585, w: 108, rot: 15, mirror: false, layer: 'botanical' },
+            { kind: 'lavender', x: -12, y: 570, w: 250, rot: 10, mirror: false, layer: 'corner' },
+            { kind: 'petal', x: 1265, y: 35, w: 210, rot: -16, mirror: false, layer: 'corner' }
+          ]
+        }
+      ];
+
+      const SIZES = [
+        { ml: '50ml', name: 'Size S (50ml)', price: 89000, scaleY: 0.82, scaleXZ: 0.88 },
+        { ml: '100ml', name: 'Size M (100ml)', price: 189000, scaleY: 1.0, scaleXZ: 1.0 },
+        { ml: '150ml', name: 'Size L (150ml)', price: 259000, scaleY: 1.16, scaleXZ: 1.08 }
+      ];
+
+      const SHADOWS = [
+        { cx: 350, cy: 660, w: 175, h: 24 },
+        { cx: 720, cy: 728, w: 290, h: 28 },
+        { cx: 1255, cy: 645, w: 165, h: 22 },
+        { cx: 1020, cy: 760, w: 150, h: 22 }
+      ];
+
+      const COVER_TABLE = [
+        [0, 0], [0.031, 0.006], [0.134, 0.012], [0.206, 0.023],
+        [0.278, 0.047], [0.34, 0.07], [0.412, 0.105], [0.485, 0.158],
+        [0.546, 0.246], [0.583, 0.55], [0.62, 0.825], [0.69, 0.9],
+        [0.79, 0.94], [0.85, 0.956], [0.93, 0.975], [1, 1]
+      ];
+
+      const PARALLAX_FACTORS = {
+        word: 0.40,
+        shadow: 0.30,
+        bottle: 0.15,
+        botanical: 0.55,
+        corner: 0.75
+      };
+
+      // ==========================================
+      // 2. HERO PARALLAX SLIDER ENGINE
+      // ==========================================
+      const heroStage = document.getElementById('top');
+      const heroSlidesContainer = document.getElementById('heroSlidesContainer');
+      const heroPillBtns = Array.from(document.querySelectorAll('.shade-pill-btn'));
+      const slideRefs = [];
+      let currentHeroIdx = 0;
+      let isTransitioning = false;
+      let lastInteractionTime = 0;
+      let uValue = 1;
+      let isMobileLayout = false;
+
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      function createHeroBottleSVG(shade, idx) {
+        const uid = `hb_${idx}`;
+        return `
+          <svg class="bottle-svg" viewBox="0 0 320 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Thân bình xịt hình trụ aerosol ánh satin -->
+              <linearGradient id="bodyGrad_${uid}" x1="88" y1="180" x2="232" y2="180" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E5E9DF"/>
+                <stop offset="22%" stop-color="#FBFDF8"/>
+                <stop offset="55%" stop-color="#F2F5EC"/>
+                <stop offset="85%" stop-color="#DFE5D7"/>
+                <stop offset="100%" stop-color="#CCD4C3"/>
+              </linearGradient>
+              <!-- Nắp nhựa trong suốt lớn sát thân chai -->
+              <linearGradient id="capGrad_${uid}" x1="94" y1="30" x2="226" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
+                <stop offset="22%" stop-color="rgba(255,255,255,0.88)"/>
+                <stop offset="50%" stop-color="rgba(245,248,245,0.32)"/>
+                <stop offset="82%" stop-color="rgba(255,255,255,0.75)"/>
+                <stop offset="100%" stop-color="rgba(215,222,215,0.45)"/>
+              </linearGradient>
+              <!-- Viền kim loại bạc cổ & đáy chai -->
+              <linearGradient id="metalGrad_${uid}" x1="88" y1="0" x2="232" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9BA39E"/>
+                <stop offset="30%" stop-color="#F4F7F5"/>
+                <stop offset="65%" stop-color="#C8D0CC"/>
+                <stop offset="100%" stop-color="#8A928E"/>
+              </linearGradient>
+              <!-- Sương màu nước đặc trưng của từng tông màu -->
+              <radialGradient id="mistTop_${uid}" cx="50%" cy="15%" r="55%">
+                <stop offset="0%" stop-color="${shade.hex}" stop-opacity="0.42"/>
+                <stop offset="65%" stop-color="${shade.swatchEnd}" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="${shade.hex}" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="mistBot_${uid}" cx="50%" cy="88%" r="55%">
+                <stop offset="0%" stop-color="${shade.hex}" stop-opacity="0.48"/>
+                <stop offset="65%" stop-color="${shade.swatchStart}" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="${shade.hex}" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="canClip_${uid}">
+                <path d="M96 154 C96 144 106 140 116 140 L204 140 C214 140 224 144 224 154 L224 552 C224 558 218 562 210 562 L110 562 C102 562 96 558 96 552 Z"/>
+              </clipPath>
+            </defs>
+
+            <!-- Đầu xịt trắng bên trong nắp -->
+            <rect x="132" y="48" width="56" height="62" rx="6" fill="#F3F5F2" stroke="#D5DBD7"/>
+            <circle cx="155" cy="70" r="7.5" fill="#DCE2DE" stroke="#B6C0BA" stroke-width="1.2"/>
+            <circle cx="155" cy="70" r="3" fill="${shade.hex}"/>
+            <rect x="116" y="108" width="88" height="24" rx="4" fill="#ECEFEA" stroke="#CFD6D1"/>
+
+            <!-- Nắp trong suốt bao trọn phần đầu chai -->
+            <path d="M100 42 C100 32 108 26 118 26 L202 26 C212 26 220 32 220 42 L224 134 L96 134 Z" fill="url(#capGrad_${uid})" stroke="rgba(255,255,255,0.85)" stroke-width="1.6"/>
+            <rect x="108" y="34" width="12" height="94" rx="6" fill="#FFFFFF" opacity="0.5"/>
+            <rect x="95" y="131" width="130" height="7" rx="3" fill="url(#metalGrad_${uid})"/>
+
+            <!-- Thân chai trụ tròn có bo vai nhẹ -->
+            <g clip-path="url(#canClip_${uid})">
+              <rect x="96" y="140" width="128" height="422" fill="url(#bodyGrad_${uid})"/>
+              <!-- Lớp sương màu nước trên và dưới theo tông màu đang chọn -->
+              <rect x="96" y="140" width="128" height="200" fill="url(#mistTop_${uid})"/>
+              <rect x="96" y="362" width="128" height="200" fill="url(#mistBot_${uid})"/>
+
+              <!-- Họa tiết lá thực vật viền góc trên & dưới đổi sắc theo tông màu -->
+              <g opacity="0.88">
+                <path d="M96 150 C118 148 134 164 128 184 C110 182 98 168 96 150 Z" fill="${shade.swatchStart}"/>
+                <path d="M116 140 C134 146 144 166 134 182 C120 174 114 156 116 140 Z" fill="${shade.hex}" opacity="0.75"/>
+                <path d="M224 148 C202 146 186 164 192 186 C210 184 222 168 224 148 Z" fill="${shade.swatchStart}"/>
+                <path d="M204 140 C186 146 176 166 186 184 C200 176 206 158 204 140 Z" fill="${shade.hex}" opacity="0.75"/>
+                <path d="M96 205 C112 204 122 216 116 230 C104 228 96 218 96 205 Z" fill="${shade.hex}" opacity="0.65"/>
+                <path d="M224 285 C208 286 198 298 204 312 C216 310 224 298 224 285 Z" fill="${shade.hex}" opacity="0.65"/>
+
+                <!-- Cụm lá thực vật ở đáy chai -->
+                <circle cx="122" cy="512" r="24" fill="${shade.hex}" opacity="0.35"/>
+                <path d="M96 540 C118 518 146 522 152 552 C126 558 104 554 96 540 Z" fill="${shade.swatchStart}"/>
+                <path d="M118 558 C134 532 162 532 172 558 Z" fill="${shade.hex}" opacity="0.8"/>
+                <path d="M224 532 C202 512 176 518 172 548 C196 554 216 548 224 532 Z" fill="${shade.swatchStart}"/>
+                <path d="M224 472 C204 470 190 486 196 504 C212 502 222 488 224 472 Z" fill="${shade.hex}" opacity="0.75"/>
+              </g>
+
+              <!-- Dải sáng phản chiếu dọc thân chai -->
+              <rect x="110" y="144" width="14" height="412" rx="7" fill="#FFFFFF" opacity="0.45"/>
+
+              <!-- Logo AURAÉ VEIL căn giữa theo đúng mẫu -->
+              <text x="160" y="256" text-anchor="middle" fill="#233D22" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="35" letter-spacing="1.5">AURAÉ</text>
+              <text x="160" y="290" text-anchor="middle" fill="#233D22" font-family="'Cormorant Garamond', Georgia, serif" font-weight="700" font-size="32" letter-spacing="2.5">VEIL</text>
+
+              <!-- Biểu tượng cặp lá đôi phía trên -->
+              <path d="M160 322 C160 314 167 310 172 311 C171 317 166 322 160 322 Z" fill="#233D22"/>
+              <path d="M160 322 C160 314 153 310 148 311 C149 317 154 322 160 322 Z" fill="#3B5E38"/>
+
+              <!-- Dòng chữ sản phẩm -->
+              <text x="160" y="346" text-anchor="middle" fill="#233D22" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.4">TEMPORARY</text>
+              <text x="160" y="361" text-anchor="middle" fill="#233D22" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.4">HAIR COLOR SPRAY</text>
+
+              <!-- 3 dòng cam kết chất lượng -->
+              <text x="160" y="394" text-anchor="middle" fill="#2D4A2B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="9.5" letter-spacing="1.1">INSTANT COLOR</text>
+              <text x="160" y="408" text-anchor="middle" fill="#2D4A2B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="9.5" letter-spacing="1.1">NATURAL LOOK</text>
+              <text x="160" y="422" text-anchor="middle" fill="#2D4A2B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="9.5" letter-spacing="1.1">EASY TO WASH</text>
+
+              <!-- Biểu tượng cặp lá đôi phía dưới -->
+              <path d="M160 452 C160 444 167 440 172 441 C171 447 166 452 160 452 Z" fill="#233D22"/>
+              <path d="M160 452 C160 444 153 440 148 441 C149 447 154 452 160 452 Z" fill="#3B5E38"/>
+
+              <!-- Khung dung tích mờ ở chân chai -->
+              <rect x="114" y="514" width="92" height="24" rx="4" fill="rgba(255,255,255,0.68)"/>
+              <text x="160" y="530" text-anchor="middle" fill="#233D22" font-family="'Plus Jakarta Sans', sans-serif" font-weight="600" font-size="9.5" letter-spacing="0.5">100 ml e 3.38 fl. oz</text>
+            </g>
+
+            <!-- Đế viền kim loại ánh bạc dưới cùng -->
+            <path d="M98 560 L222 560 C222 566 215 570 206 570 L114 570 C105 570 98 566 98 560 Z" fill="url(#metalGrad_${uid})"/>
+          </svg>
+        `;
+      }
+
+      function createHeroBotanicalSVG(kind, hex) {
+        if (kind === 'leaf') {
+          return `<svg viewBox="0 0 120 120" fill="none"><path d="M24 96 C24 52 56 24 96 24 C96 64 68 96 24 96 Z" fill="#5D7856"/><path d="M28 92 L88 32" stroke="#9BB593" stroke-width="3" stroke-linecap="round"/></svg>`;
+        }
+        if (kind === 'lavender') {
+          return `<svg viewBox="0 0 140 140" fill="none"><path d="M32 114 Q 68 74 108 26" stroke="#5D7856" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="104" cy="30" rx="7" ry="11" transform="rotate(35 104 30)" fill="#7E42FF"/><ellipse cx="88" cy="44" rx="8" ry="12" transform="rotate(-15 88 44)" fill="#9D6BFF"/><ellipse cx="98" cy="54" rx="8" ry="12" transform="rotate(65 98 54)" fill="#6C30EB"/><ellipse cx="74" cy="62" rx="8" ry="12" transform="rotate(-15 74 62)" fill="#8A4FFF"/></svg>`;
+        }
+        if (kind === 'droplet') {
+          return `<svg viewBox="0 0 120 120" fill="none"><path d="M60 18 C60 18 92 58 92 78 C92 96 78 108 60 108 C42 108 28 96 28 78 C28 58 60 18 60 18 Z" fill="${hex}"/><path d="M48 64 C44 74 46 86 54 92" stroke="rgba(255,255,255,0.5)" stroke-width="4" stroke-linecap="round"/></svg>`;
+        }
+        return `<svg viewBox="0 0 120 120" fill="none"><path d="M60 20 C86 36 94 74 60 100 C26 74 34 36 60 20 Z" fill="${hex}" opacity="0.9"/><path d="M60 32 C72 48 74 70 60 88" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/></svg>`;
+      }
+
+      function buildHeroSlides() {
+        SHADES.forEach((shade, idx) => {
+          const section = document.createElement('div');
+          section.className = 'slide' + (idx === 0 ? ' is-current' : '');
+          section.style.backgroundColor = shade.backdrop;
+
+          const frame = document.createElement('div');
+          frame.className = 'frame';
+
+          // Word & Headline Layer
+          const layerWord = document.createElement('div');
+          layerWord.className = 'layer layer-word';
+
+          const eyebrow = document.createElement('div');
+          eyebrow.className = 'hero-eyebrow';
+          eyebrow.textContent = 'BOTANICAL COLOR REVOLUTION';
+
+          const headline = document.createElement('h1');
+          headline.className = 'hero-headline';
+          headline.textContent = 'Change Your Color, Not Your Confidence.';
+
+          const wordEl = document.createElement('div');
+          wordEl.className = 'shade-word';
+          wordEl.textContent = shade.word;
+
+          layerWord.appendChild(eyebrow);
+          layerWord.appendChild(headline);
+          layerWord.appendChild(wordEl);
+
+          // Shadows
+          const layerShadow = document.createElement('div');
+          layerShadow.className = 'layer layer-shadow';
+          SHADOWS.forEach((sh) => {
+            const shEl = document.createElement('div');
+            shEl.className = 'floor-shadow';
+            shEl.style.left = `calc(${sh.cx - sh.w / 2} * var(--u))`;
+            shEl.style.top = `calc(${sh.cy - sh.h / 2} * var(--u))`;
+            shEl.style.width = `calc(${sh.w} * var(--u))`;
+            shEl.style.height = `calc(${sh.h} * var(--u))`;
+            layerShadow.appendChild(shEl);
+          });
+
+          // Bottle
+          const layerBottle = document.createElement('div');
+          layerBottle.className = 'layer layer-bottle';
+          const bottleWrap = document.createElement('div');
+          bottleWrap.className = 'bottle-wrap';
+          bottleWrap.innerHTML = createHeroBottleSVG(shade, idx);
+          layerBottle.appendChild(bottleWrap);
+
+          // Botanicals
+          const layerBotanical = document.createElement('div');
+          layerBotanical.className = 'layer layer-botanical';
+          const layerCorner = document.createElement('div');
+          layerCorner.className = 'layer layer-corner';
+
+          shade.items.forEach((item) => {
+            const outer = document.createElement('div');
+            outer.className = 'botanical-outer' + (item.mirror ? ' is-mirrored' : '');
+            outer.style.left = `calc(${item.x} * var(--u))`;
+            outer.style.top = `calc(${item.y} * var(--u))`;
+            outer.style.width = `calc(${item.w} * var(--u))`;
+            outer.style.height = `calc(${item.w} * var(--u))`;
+
+            const inner = document.createElement('div');
+            inner.className = 'botanical-inner';
+            inner.style.setProperty('--rot', `${item.rot}deg`);
+            inner.style.setProperty('--dur', `${(3.4 + Math.random() * 1.8).toFixed(2)}s`);
+            inner.style.setProperty('--delay', `${(-Math.random() * 4).toFixed(2)}s`);
+            inner.innerHTML = createHeroBotanicalSVG(item.kind, shade.hex);
+
+            outer.appendChild(inner);
+            (item.layer === 'corner' ? layerCorner : layerBotanical).appendChild(outer);
+          });
+
+          frame.appendChild(layerWord);
+          frame.appendChild(layerShadow);
+          frame.appendChild(layerBottle);
+          frame.appendChild(layerBotanical);
+          frame.appendChild(layerCorner);
+          section.appendChild(frame);
+          heroSlidesContainer.appendChild(section);
+
+          slideRefs.push({
+            section,
+            wordEl,
+            layers: {
+              word: layerWord,
+              shadow: layerShadow,
+              bottle: layerBottle,
+              botanical: layerBotanical,
+              corner: layerCorner
+            }
+          });
+        });
+      }
+
+      function layoutHeroWords() {
+        const vw = window.innerWidth;
+        const targetW = isMobileLayout ? Math.min(1440, vw / uValue) * 0.88 : 1320;
+        measureCtx.font = '800 100px "Plus Jakarta Sans", sans-serif';
+
+        slideRefs.forEach((ref, idx) => {
+          const word = SHADES[idx].word;
+          const w100 = measureCtx.measureText(word).width || 500;
+          const fontSize = Math.min(350, (targetW / w100) * 100);
+          const baseline = 465 + (0.698 * fontSize) / 2;
+          const topDesign = baseline - 0.85 * fontSize;
+          ref.wordEl.style.fontSize = `calc(${fontSize.toFixed(2)} * var(--u))`;
+          ref.wordEl.style.top = `calc(${topDesign.toFixed(2)} * var(--u))`;
+        });
+      }
+
+      function updateHeroLayout() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        isMobileLayout = vw <= 820 || vh > vw;
+
+        if (isMobileLayout) {
+          document.body.classList.add('is-mobile');
+          uValue = Math.min(vw / 640, (vh - 180) / 620);
+        } else {
+          document.body.classList.remove('is-mobile');
+          uValue = Math.min(vw / 1440, vh / 900);
+        }
+        document.documentElement.style.setProperty('--u', `${uValue}px`);
+        layoutHeroWords();
+      }
+
+      function getCoverage(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        for (let i = 0; i < COVER_TABLE.length - 1; i++) {
+          const [t0, c0] = COVER_TABLE[i];
+          const [t1, c1] = COVER_TABLE[i + 1];
+          if (t >= t0 && t <= t1) {
+            const k = (t - t0) / (t1 - t0);
+            return c0 + (c1 - c0) * (3 * k * k - 2 * k * k * k);
+          }
+        }
+        return 1;
+      }
+
+      function goToHeroShade(targetIndex, dir) {
+        const nextIdx = (targetIndex + SHADES.length) % SHADES.length;
+        if (isTransitioning || nextIdx === currentHeroIdx) return;
+
+        heroPillBtns.forEach((btn, i) => btn.setAttribute('aria-current', i === nextIdx ? 'true' : 'false'));
+        // Sync 3D Studio shade automatically
+        selectStudioShade(nextIdx);
+
+        const slideA = slideRefs[currentHeroIdx];
+        const slideB = slideRefs[nextIdx];
+        isTransitioning = true;
+
+        slideB.section.classList.add('is-next');
+        const frameWidth = 1440 * uValue;
+        const startTime = performance.now();
+        const duration = 920;
+
+        function step(now) {
+          const rawT = (now - startTime) / duration;
+          const c = getCoverage(Math.min(1, Math.max(0, rawT)));
+          const pct = (c * 100).toFixed(3);
+
+          slideA.section.style.clipPath = dir > 0 ? `inset(0 ${pct}% 0 0)` : `inset(0 0 0 ${pct}%)`;
+          const driftA = -dir * c * 0.14 * frameWidth;
+          Object.values(slideA.layers).forEach((l) => (l.style.transform = `translate3d(${driftA}px,0,0)`));
+
+          const rawK = Math.min(1, Math.max(0, (rawT - 0.5) / 0.42));
+          const k = 1 - (1 - rawK) * (1 - rawK);
+          Object.entries(PARALLAX_FACTORS).forEach(([key, factor]) => {
+            const offB = dir * (1 - k) * factor * frameWidth;
+            slideB.layers[key].style.transform = `translate3d(${offB}px,0,0)`;
+          });
+
+          if (rawT < 1 || rawK < 1) {
+            requestAnimationFrame(step);
+          } else {
+            slideA.section.classList.remove('is-current');
+            slideA.section.style.clipPath = '';
+            Object.values(slideA.layers).forEach((l) => (l.style.transform = ''));
+            slideB.section.classList.remove('is-next');
+            slideB.section.classList.add('is-current');
+            Object.values(slideB.layers).forEach((l) => (l.style.transform = ''));
+            currentHeroIdx = nextIdx;
+            isTransitioning = false;
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      heroPillBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lastInteractionTime = performance.now();
+          const idx = Number(btn.dataset.heroIdx);
+          if (idx !== currentHeroIdx) goToHeroShade(idx, idx > currentHeroIdx ? 1 : -1);
+        });
+      });
+
+      document.getElementById('heroPrev').addEventListener('click', () => {
+        lastInteractionTime = performance.now();
+        goToHeroShade(currentHeroIdx - 1, -1);
+      });
+
+      document.getElementById('heroNext').addEventListener('click', () => {
+        lastInteractionTime = performance.now();
+        goToHeroShade(currentHeroIdx + 1, 1);
+      });
+
+      // Swipe support on Hero
+      let startX = null;
+      heroStage.addEventListener('pointerdown', (e) => (startX = e.clientX));
+      window.addEventListener('pointerup', (e) => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 45) {
+          lastInteractionTime = performance.now();
+          goToHeroShade(currentHeroIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+        }
+      });
+
+      // Autoplay Hero every 4s if user is at top & idle
+      setInterval(() => {
+        if (window.scrollY > 250 || isTransitioning) return;
+        if (performance.now() - lastInteractionTime < 6000) return;
+        goToHeroShade(currentHeroIdx + 1, 1);
+      }, 4000);
+
+      // ==========================================
+      // 3. THREE.JS 3D STUDIO BOTTLE & SWIRL
+      // ==========================================
+      let studioShadeIdx = 0;
+      let studioSizeIdx = 1; // Default 100ml
+      let bottleScene, bottleCamera, bottleRenderer, bottleGroup, swirlMesh, labelMaterial;
+      let isDragging3D = false, prevMouseX = 0, targetRotY = 0.35, targetRotX = 0.08;
+
+      function createBottleLabelTexture(shade, sizeObj) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        // Nền satin kem xanh dịu nhẹ
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+        bgGrad.addColorStop(0, '#EEF2E8');
+        bgGrad.addColorStop(0.5, '#F8FAF4');
+        bgGrad.addColorStop(1, '#E7EDE0');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Lớp sương màu nước phía trên & phía dưới đổi theo 3 tông màu
+        const topMist = ctx.createRadialGradient(512, 80, 40, 512, 120, 420);
+        topMist.addColorStop(0, `${shade.hex}66`);
+        topMist.addColorStop(1, `${shade.hex}00`);
+        ctx.fillStyle = topMist;
+        ctx.fillRect(0, 0, 1024, 420);
+
+        const botMist = ctx.createRadialGradient(512, 920, 40, 512, 880, 440);
+        botMist.addColorStop(0, `${shade.hex}77`);
+        botMist.addColorStop(1, `${shade.hex}00`);
+        ctx.fillStyle = botMist;
+        ctx.fillRect(0, 580, 1024, 444);
+
+        // Vẽ các cụm lá thực vật viền quanh mép trên & dưới chai theo tông màu đang chọn
+        function drawBotanicalLeaf(cx, cy, rx, ry, angle, color, alpha = 0.85) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.moveTo(-rx, 0);
+          ctx.quadraticCurveTo(0, -ry, rx, 0);
+          ctx.quadraticCurveTo(0, ry, -rx, 0);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const leafPositions = [
+          [290, 75, 58, 26, 0.45, shade.swatchStart, 0.85],
+          [360, 115, 52, 22, 0.75, shade.hex, 0.72],
+          [735, 80, 60, 26, -0.45, shade.swatchStart, 0.85],
+          [665, 120, 50, 22, -0.75, shade.hex, 0.72],
+          [275, 230, 44, 18, 0.35, shade.hex, 0.6],
+          [750, 460, 46, 20, -0.4, shade.hex, 0.62],
+          [300, 880, 68, 30, -0.35, shade.swatchStart, 0.88],
+          [385, 925, 62, 26, -0.15, shade.hex, 0.78],
+          [720, 875, 70, 30, 0.35, shade.swatchStart, 0.88],
+          [635, 925, 60, 26, 0.2, shade.hex, 0.78],
+          [745, 760, 52, 22, 0.55, shade.hex, 0.7]
+        ];
+        leafPositions.forEach((args) => drawBotanicalLeaf(...args));
+
+        // Typography căn giữa đúng mẫu chai AURAÉ VEIL
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#233D22';
+
+        ctx.font = 'bold 94px Georgia, serif';
+        ctx.fillText('AURAÉ', 512, 300);
+
+        ctx.font = 'bold 84px Georgia, serif';
+        ctx.fillText('VEIL', 512, 386);
+
+        // Cặp lá đôi phía trên
+        drawBotanicalLeaf(532, 446, 20, 9, -0.45, '#233D22', 1);
+        drawBotanicalLeaf(492, 446, 20, 9, 0.45, '#3B5E38', 1);
+
+        ctx.fillStyle = '#233D22';
+        ctx.font = '700 28px sans-serif';
+        ctx.fillText('TEMPORARY', 512, 514);
+        ctx.fillText('HAIR COLOR SPRAY', 512, 550);
+
+        ctx.fillStyle = '#2D4A2B';
+        ctx.font = '600 24px sans-serif';
+        ctx.fillText('INSTANT COLOR', 512, 632);
+        ctx.fillText('NATURAL LOOK', 512, 666);
+        ctx.fillText('EASY TO WASH', 512, 700);
+
+        // Cặp lá đôi phía dưới
+        drawBotanicalLeaf(532, 762, 20, 9, -0.45, '#233D22', 1);
+        drawBotanicalLeaf(492, 762, 20, 9, 0.45, '#3B5E38', 1);
+
+        // Khung nền mờ chứa dung tích phía đáy
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.fillRect(362, 892, 300, 56);
+
+        ctx.fillStyle = '#233D22';
+        ctx.font = '600 24px sans-serif';
+        ctx.fillText(`${sizeObj.ml} e 3.38 fl. oz`, 512, 928);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function init3DStudio() {
+        const container = document.getElementById('bottle3dContainer');
+        if (!container || typeof THREE === 'undefined') return;
+
+        bottleScene = new THREE.Scene();
+        bottleCamera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 100);
+        bottleCamera.position.set(0, 0.3, 7.2);
+
+        bottleRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        bottleRenderer.setSize(container.clientWidth, container.clientHeight);
+        bottleRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(bottleRenderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+        bottleScene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+        dirLight.position.set(4, 6, 6);
+        bottleScene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0xffffff, 0.35);
+        rimLight.position.set(-4, -2, -4);
+        bottleScene.add(rimLight);
+
+        bottleGroup = new THREE.Group();
+        bottleScene.add(bottleGroup);
+
+        // Cylinder Body (Dáng chai aerosol thân trụ cao và thanh thoát)
+        labelMaterial = new THREE.MeshStandardMaterial({
+          map: createBottleLabelTexture(SHADES[studioShadeIdx], SIZES[studioSizeIdx]),
+          roughness: 0.34,
+          metalness: 0.08
+        });
+        const bodyGeo = new THREE.CylinderGeometry(0.76, 0.76, 3.05, 48);
+        const bodyMesh = new THREE.Mesh(bodyGeo, labelMaterial);
+        bodyMesh.rotation.y = -Math.PI / 2;
+        bottleGroup.add(bodyMesh);
+
+        // Bo vai trên thân chai
+        const shoulderGeo = new THREE.SphereGeometry(0.76, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+        const creamMat = new THREE.MeshStandardMaterial({ color: 0xEEF2E8, roughness: 0.35 });
+        const shoulderMesh = new THREE.Mesh(shoulderGeo, creamMat);
+        shoulderMesh.position.y = 1.52;
+        shoulderMesh.scale.set(1, 0.28, 1);
+        bottleGroup.add(shoulderMesh);
+
+        // Vòng kim loại bạc cổ chai & đế đáy chai
+        const metalMat = new THREE.MeshStandardMaterial({
+          color: 0xD8DFDC,
+          roughness: 0.22,
+          metalness: 0.85
+        });
+        const neckRing = new THREE.Mesh(new THREE.CylinderGeometry(0.765, 0.765, 0.07, 48), metalMat);
+        neckRing.position.y = 1.62;
+        bottleGroup.add(neckRing);
+
+        const baseRim = new THREE.Mesh(new THREE.CylinderGeometry(0.765, 0.74, 0.09, 48), metalMat);
+        baseRim.position.y = -1.56;
+        bottleGroup.add(baseRim);
+
+        // Nắp nhựa trong suốt lớn ôm sát đường kính thân chai
+        const capGeo = new THREE.CylinderGeometry(0.71, 0.755, 0.92, 48);
+        const capMat = new THREE.MeshPhysicalMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.45,
+          roughness: 0.1
+        });
+        const capMesh = new THREE.Mesh(capGeo, capMat);
+        capMesh.position.y = 2.11;
+        bottleGroup.add(capMesh);
+
+        // Đầu vòi xịt trắng bên trong nắp
+        const nozzleGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.62, 24);
+        const nozzleMesh = new THREE.Mesh(nozzleGeo, new THREE.MeshStandardMaterial({ color: 0xF5F7F5, roughness: 0.3 }));
+        nozzleMesh.position.y = 1.96;
+        bottleGroup.add(nozzleMesh);
+
+        // 3D Liquid Color Swirl Ribbon around Bottle
+        const curvePoints = [];
+        for (let i = 0; i <= 60; i++) {
+          const t = i / 60;
+          const angle = t * Math.PI * 2.4;
+          const radius = 1.18 + Math.sin(t * Math.PI) * 0.25;
+          const y = -1.2 + t * 2.5;
+          curvePoints.push(new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+        }
+        const swirlCurve = new THREE.CatmullRomCurve3(curvePoints);
+        const swirlGeo = new THREE.TubeGeometry(swirlCurve, 80, 0.065, 12, false);
+        const swirlMat = new THREE.MeshStandardMaterial({
+          color: SHADES[studioShadeIdx].threeHex,
+          roughness: 0.25,
+          metalness: 0.1
+        });
+        swirlMesh = new THREE.Mesh(swirlGeo, swirlMat);
+        bottleGroup.add(swirlMesh);
+
+        // Mouse & Touch 360 Rotation
+        container.addEventListener('pointerdown', (e) => {
+          isDragging3D = true;
+          prevMouseX = e.clientX;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging3D) return;
+          const deltaX = e.clientX - prevMouseX;
+          prevMouseX = e.clientX;
+          targetRotY += deltaX * 0.012;
+        });
+        window.addEventListener('pointerup', () => (isDragging3D = false));
+
+        window.addEventListener('resize', () => {
+          if (!container.clientWidth) return;
+          bottleCamera.aspect = container.clientWidth / container.clientHeight;
+          bottleCamera.updateProjectionMatrix();
+          bottleRenderer.setSize(container.clientWidth, container.clientHeight);
+        });
+      }
+
+      // ==========================================
+      // 4. THREE.JS 3D HAIR CUTICLE SIMULATION
+      // ==========================================
+      let hairScene, hairCamera, hairRenderer, hairGroup, pigmentParticles;
+
+      function init3DHairScience() {
+        const container = document.getElementById('hair3dContainer');
+        if (!container || typeof THREE === 'undefined') return;
+
+        hairScene = new THREE.Scene();
+        hairCamera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+        hairCamera.position.set(0, 0, 6.2);
+
+        hairRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        hairRenderer.setSize(container.clientWidth, container.clientHeight);
+        hairRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(hairRenderer.domElement);
+
+        hairScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        dirLight.position.set(3, 5, 5);
+        hairScene.add(dirLight);
+
+        hairGroup = new THREE.Group();
+        hairGroup.rotation.z = -0.35;
+        hairScene.add(hairGroup);
+
+        // Overlapping Sealed Cuticle Scales (Smooth Healthy Hair Shaft)
+        const cuticleMat = new THREE.MeshStandardMaterial({
+          color: 0x5C483B,
+          roughness: 0.35,
+          metalness: 0.15
+        });
+
+        for (let i = -5; i <= 5; i++) {
+          const ringGeo = new THREE.CylinderGeometry(0.76, 0.82, 0.48, 32);
+          const ring = new THREE.Mesh(ringGeo, cuticleMat);
+          ring.position.y = i * 0.44;
+          hairGroup.add(ring);
+        }
+
+        // Botanical Pigment Microspheres resting gently on the outer surface
+        const sphereGeo = new THREE.SphereGeometry(0.085, 16, 16);
+        const sphereMat = new THREE.MeshStandardMaterial({
+          color: SHADES[studioShadeIdx].threeHex,
+          emissive: SHADES[studioShadeIdx].threeHex,
+          emissiveIntensity: 0.25,
+          roughness: 0.2
+        });
+
+        pigmentParticles = new THREE.Group();
+        for (let i = 0; i < 65; i++) {
+          const p = new THREE.Mesh(sphereGeo, sphereMat);
+          const angle = Math.random() * Math.PI * 2;
+          const y = (Math.random() - 0.5) * 4.4;
+          const r = 0.86 + Math.random() * 0.08;
+          p.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+          p.userData = { baseR: r, angle, y, phase: Math.random() * Math.PI * 2 };
+          pigmentParticles.add(p);
+        }
+        hairGroup.add(pigmentParticles);
+
+        window.addEventListener('resize', () => {
+          if (!container.clientWidth) return;
+          hairCamera.aspect = container.clientWidth / container.clientHeight;
+          hairCamera.updateProjectionMatrix();
+          hairRenderer.setSize(container.clientWidth, container.clientHeight);
+        });
+      }
+
+      // Unified Animation Loop for 3D Viewports
+      function animate3D(time) {
+        requestAnimationFrame(animate3D);
+        const t = time * 0.001;
+
+        if (bottleGroup && bottleRenderer) {
+          if (!isDragging3D) targetRotY += 0.004;
+          bottleGroup.rotation.y += (targetRotY - bottleGroup.rotation.y) * 0.08;
+          bottleGroup.position.y = Math.sin(t * 1.8) * 0.08;
+
+          const targetScale = SIZES[studioSizeIdx];
+          bottleGroup.scale.x += (targetScale.scaleXZ - bottleGroup.scale.x) * 0.1;
+          bottleGroup.scale.z += (targetScale.scaleXZ - bottleGroup.scale.z) * 0.1;
+          bottleGroup.scale.y += (targetScale.scaleY - bottleGroup.scale.y) * 0.1;
+
+          if (swirlMesh) swirlMesh.rotation.y = -t * 0.4;
+          bottleRenderer.render(bottleScene, bottleCamera);
+        }
+
+        if (hairGroup && hairRenderer) {
+          hairGroup.rotation.y = t * 0.35;
+          if (pigmentParticles) {
+            pigmentParticles.children.forEach((p) => {
+              const pulse = Math.sin(t * 2.5 + p.userData.phase) * 0.025;
+              const r = p.userData.baseR + pulse;
+              p.position.x = Math.cos(p.userData.angle) * r;
+              p.position.z = Math.sin(p.userData.angle) * r;
+            });
+          }
+          hairRenderer.render(hairScene, hairCamera);
+        }
+      }
+
+      // ==========================================
+      // 5. STUDIO UI & SHOPPING CART LOGIC
+      // ==========================================
+      const studioShadeCards = Array.from(document.querySelectorAll('.studio-shade-card'));
+      const studioSizeCards = Array.from(document.querySelectorAll('.studio-size-card'));
+      const studioShadeTag = document.getElementById('studioShadeTag');
+      const hudFormulaText = document.getElementById('hudFormulaText');
+      const studioAddToCartBtn = document.getElementById('studioAddToCartBtn');
+
+      function updateStudioVisuals() {
+        const shade = SHADES[studioShadeIdx];
+        const sizeObj = SIZES[studioSizeIdx];
+
+        studioShadeCards.forEach((card, i) => {
+          if (i === studioShadeIdx) {
+            card.classList.add('border-forest', 'bg-white', 'shadow-sm');
+            card.classList.remove('border-forest/15', 'bg-white/70');
+          } else {
+            card.classList.remove('border-forest', 'bg-white', 'shadow-sm');
+            card.classList.add('border-forest/15', 'bg-white/70');
+          }
+        });
+
+        studioSizeCards.forEach((card, i) => {
+          if (i === studioSizeIdx) {
+            card.classList.add('border-forest', 'bg-white', 'shadow-sm');
+            card.classList.remove('border-forest/15', 'bg-white/70');
+          } else {
+            card.classList.remove('border-forest', 'bg-white', 'shadow-sm');
+            card.classList.add('border-forest/15', 'bg-white/70');
+          }
+        });
+
+        studioShadeTag.textContent = shade.name;
+        studioShadeTag.style.backgroundColor = `${shade.hex}22`;
+        studioShadeTag.style.color = shade.hex;
+
+        hudFormulaText.textContent = `${shade.name} • ${sizeObj.ml}`;
+        studioAddToCartBtn.textContent = `Add to Bag — ${sizeObj.price.toLocaleString('en-US')} VND`;
+
+        // Update 3D Bottle & Hair Pigment Color
+        if (labelMaterial) {
+          labelMaterial.map = createBottleLabelTexture(shade, sizeObj);
+          labelMaterial.needsUpdate = true;
+        }
+        if (swirlMesh) {
+          swirlMesh.material.color.setHex(shade.threeHex);
+        }
+        if (pigmentParticles && pigmentParticles.children[0]) {
+          pigmentParticles.children[0].material.color.setHex(shade.threeHex);
+          pigmentParticles.children[0].material.emissive.setHex(shade.threeHex);
+        }
+      }
+
+      function selectStudioShade(idx) {
+        studioShadeIdx = idx;
+        updateStudioVisuals();
+      }
+
+      studioShadeCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.dataset.studioShade);
+          selectStudioShade(idx);
+          if (idx !== currentHeroIdx) goToHeroShade(idx, idx > currentHeroIdx ? 1 : -1);
+        });
+      });
+
+      studioSizeCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          studioSizeIdx = Number(card.dataset.studioSize);
+          updateStudioVisuals();
+        });
+      });
+
+      // Cart State & Drawer
+      let cartItems = [];
+      const cartDrawer = document.getElementById('cartDrawer');
+      const cartBackdrop = document.getElementById('cartBackdrop');
+      const cartItemsList = document.getElementById('cartItemsList');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      const navCartCount = document.getElementById('navCartCount');
+      const toastBox = document.getElementById('toastBox');
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add('is-visible');
+        clearTimeout(toastBox._t);
+        toastBox._t = setTimeout(() => toastBox.classList.remove('is-visible'), 2600);
+      }
+
+      function renderCart() {
+        navCartCount.textContent = cartItems.length;
+        if (cartItems.length === 0) {
+          cartItemsList.innerHTML = `<div class="text-center py-12 text-forest/60 text-sm">Your shopping bag is empty.<br/>Pick a shade in the 3D Studio to begin!</div>`;
+          cartSubtotal.textContent = '0 VND';
+          return;
+        }
+
+        let total = 0;
+        cartItemsList.innerHTML = cartItems.map((item, idx) => {
+          total += item.price;
+          return `
+            <div class="flex items-center justify-between p-4 rounded-2xl bg-white border border-forest/10">
+              <div class="flex items-center gap-3">
+                <span class="w-4 h-4 rounded-full shrink-0" style="background:${item.hex};"></span>
+                <div>
+                  <div class="font-bold text-sm text-forest">AURAÉ VEIL — ${item.shade}</div>
+                  <div class="text-xs text-forest/65">${item.ml} • ${item.price.toLocaleString('en-US')} VND</div>
+                </div>
+              </div>
+              <button type="button" data-del-cart="${idx}" class="w-7 h-7 rounded-full bg-forest/10 text-forest text-sm font-bold hover:bg-forest/20 cursor-pointer">&times;</button>
+            </div>
+          `;
+        }).join('');
+
+        cartSubtotal.textContent = `${total.toLocaleString('en-US')} VND`;
+        document.querySelectorAll('[data-del-cart]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            cartItems.splice(Number(btn.dataset.delCart), 1);
+            renderCart();
+          });
+        });
+      }
+
+      function openCart() {
+        renderCart();
+        cartBackdrop.classList.add('is-open');
+        cartDrawer.classList.add('is-open');
+      }
+
+      function closeCart() {
+        cartBackdrop.classList.remove('is-open');
+        cartDrawer.classList.remove('is-open');
+      }
+
+      document.getElementById('openCartBtn').addEventListener('click', openCart);
+      document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+      cartBackdrop.addEventListener('click', closeCart);
+
+      studioAddToCartBtn.addEventListener('click', () => {
+        const shade = SHADES[studioShadeIdx];
+        const sizeObj = SIZES[studioSizeIdx];
+        cartItems.push({
+          shade: shade.name,
+          hex: shade.hex,
+          ml: sizeObj.ml,
+          price: sizeObj.price
+        });
+        renderCart();
+        showToast(`Added ${shade.name} (${sizeObj.ml}) to your bag!`);
+      });
+
+      document.getElementById('checkoutOrderBtn').addEventListener('click', () => {
+        if (cartItems.length === 0) {
+          showToast('Please add a shade to your bag first.');
+          return;
+        }
+        cartItems = [];
+        renderCart();
+        closeCart();
+        showToast('Order received! Thank you for choosing AURAÉ VEIL.');
+      });
+
+      // ==========================================
+      // 6. SCROLL NAVBAR & REVEAL OBSERVERS
+      // ==========================================
+      const mainNav = document.getElementById('mainNav');
+      const navCtaBtn = document.getElementById('navCtaBtn');
+
+      function handleScroll() {
+        if (window.scrollY > 80) {
+          mainNav.classList.remove('is-hero');
+          mainNav.classList.add('is-scrolled');
+          navCtaBtn.classList.remove('bg-white', 'text-forest');
+          navCtaBtn.classList.add('bg-forest', 'text-cream');
+        } else {
+          mainNav.classList.add('is-hero');
+          mainNav.classList.remove('is-scrolled');
+          navCtaBtn.classList.add('bg-white', 'text-forest');
+          navCtaBtn.classList.remove('bg-forest', 'text-cream');
+        }
+      }
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.scroll-reveal').forEach((el) => revealObserver.observe(el));
+
+      // Initialize Everything on Load
+      window.addEventListener('load', () => {
+        buildHeroSlides();
+        updateHeroLayout();
+        init3DStudio();
+        init3DHairScience();
+        updateStudioVisuals();
+        renderCart();
+        handleScroll();
+        requestAnimationFrame(animate3D);
+      });
+
+      window.addEventListener('resize', updateHeroLayout);
+    })();
+  </script>
+</body>
+</html>
